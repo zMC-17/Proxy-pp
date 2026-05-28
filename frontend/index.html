@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proxy++ Admin - Панель управления</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Боковая панель навигации -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🚀 Proxy++</h2>
+                <p>Admin Panel</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                    📊 Панель управления
+                </a>
+                <a href="#whitelist" class="nav-link" data-section="whitelist">
+                    🔒 Whitelist доменов
+                </a>
+                <a href="#cache" class="nav-link" data-section="cache">
+                    💾 Управление кешем
+                </a>
+                <a href="#logs" class="nav-link" data-section="logs">
+                    📋 Логи
+                </a>
+                <a href="#settings" class="nav-link" data-section="settings">
+                    ⚙️ Настройки
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn btn-secondary">Выход</button>
+            </div>
+        </aside>
+
+        <!-- Основное содержимое -->
+        <main class="main-content">
+            <!-- Заголовок -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h1 id="pageTitle">Панель управления</h1>
+                    <p id="pageSubtitle">Управление прокси-сервером</p>
+                </div>
+                <div class="header-info">
+                    <span id="userInfo">Пользователь</span>
+                </div>
+            </header>
+
+            <!-- Содержимое страниц -->
+            <div class="pages-container">
+                <!-- Страница: Панель управления -->
+                <section id="dashboard-page" class="page active">
+                    <div class="card">
+                        <h2>📊 Статус сервера</h2>
+                        <div class="status-grid">
+                            <div class="status-item">
+                                <label>Статус:</label>
+                                <span class="badge badge-success">🟢 Работает</span>
+                            </div>
+                            <div class="status-item">
+                                <label>Фильтр доменов:</label>
+                                <span class="badge badge-success">🟢 Включен</span>
+                            </div>
+                            <div class="status-item">
+                                <label>Кеширование:</label>
+                                <span class="badge badge-success">🟢 Активно</span>
+                            </div>
+                            <div class="status-item">
+                                <label>Доменов в whitelist:</label>
+                                <span id="domainCount" class="badge badge-info">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>⚡ Быстрые действия</h2>
+                        <div class="quick-actions">
+                            <button id="quickCacheClear" class="btn btn-danger">
+                                🧹 Очистить кеш
+                            </button>
+                            <button id="quickRefreshLogs" class="btn btn-primary">
+                                🔄 Обновить логи
+                            </button>
+                            <button id="quickShowWhitelist" class="btn btn-info">
+                                📋 Показать whitelist
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>📊 Последние события</h2>
+                        <div id="recentLogs" class="logs-preview">
+                            <p class="text-muted">Загружаем события...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Страница: Whitelist доменов -->
+                <section id="whitelist-page" class="page">
+                    <div class="card">
+                        <h2>🔒 Управление Whitelist</h2>
+
+                        <div class="form-section">
+                            <h3>➕ Добавить домен</h3>
+                            <form id="addDomainForm" class="form-inline">
+                                <input
+                                    type="text"
+                                    id="newDomain"
+                                    class="form-input"
+                                    placeholder="Введите домен (например, example.com)"
+                                    required
+                                >
+                                <button type="submit" class="btn btn-success">
+                                    ➕ Добавить
+                                </button>
+                            </form>
+                            <div id="domainError" class="error-message" style="display: none;"></div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <h3>📋 Список доменов</h3>
+                        <div id="whitelistContainer" class="whitelist-container">
+                            <p class="text-muted">Загружаем whitelist...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Страница: Управление кешем -->
+                <section id="cache-page" class="page">
+                    <div class="card">
+                        <h2>💾 Управление кешем</h2>
+
+                        <h3>📊 Статистика кеша</h3>
+                        <div id="cacheStats" class="info-box">
+                            <p class="loading-text">Загрузка информации...</p>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <h3>📝 Закешированные URL</h3>
+                        <div id="cachedUrlsList" class="cache-list">
+                            <p class="loading-text">Загрузка списка кеша...</p>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div class="cache-actions">
+                            <button id="cacheClearBtn" class="btn btn-danger btn-large">
+                                🧹 Полностью очистить кеш
+                            </button>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <h3>🔍 Удалить конкретный URL</h3>
+                        <div class="form-section">
+                            <form id="removeCacheForm" class="form-inline">
+                                <input
+                                    type="url"
+                                    id="cacheUrl"
+                                    class="form-input"
+                                    placeholder="Введите URL (например, http://example.com)"
+                                    required
+                                >
+                                <button type="submit" class="btn btn-warning">
+                                    ❌ Удалить
+                                </button>
+                            </form>
+                            <div id="cacheError" class="error-message" style="display: none;"></div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <h3>⏱️ TTL (Time To Live) кеша</h3>
+                        <div class="form-section">
+                            <form id="ttlForm" class="form-inline">
+                                <div class="ttl-input-group">
+                                    <input
+                                        type="number"
+                                        id="ttlInput"
+                                        class="form-input"
+                                        value="3600"
+                                        min="60"
+                                        step="60"
+                                        required
+                                    >
+                                    <span class="ttl-unit">секунд</span>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    ✓ Установить
+                                </button>
+                            </form>
+                            <div id="ttlInfo" class="info-text">
+                                <small>Текущий TTL: <strong id="currentTTL">3600</strong> секунд = <strong id="currentTTLMinutes">1</strong> час(а)</small>
+                            </div>
+                            <div id="ttlError" class="error-message" style="display: none;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Страница: Логи -->
+                <section id="logs-page" class="page">
+                    <div class="card">
+                        <h2>📋 Логи операций</h2>
+
+                        <div class="logs-controls">
+                            <div class="form-inline">
+                                <label for="logCount">Количество логов:</label>
+                                <select id="logCount" class="form-select">
+                                    <option value="10">10</option>
+                                    <option value="25" selected>25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="200">200</option>
+                                </select>
+                                <button id="refreshLogsBtn" class="btn btn-primary">
+                                    🔄 Обновить
+                                </button>
+                                <button id="downloadLogsBtn" class="btn btn-secondary">
+                                    ⬇️ Скачать
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="logsContainer" class="logs-container">
+                            <p class="text-muted">Загружаем логи...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Страница: Настройки -->
+                <section id="settings-page" class="page">
+                    <div class="card">
+                        <h2>⚙️ Настройки</h2>
+
+                        <div class="settings-section">
+                            <h3>🔧 Конфигурация кеша</h3>
+                            <form id="settingsForm" class="settings-form">
+                                <div class="form-group">
+                                    <label for="settingsTTL">TTL кеша (секунды):</label>
+                                    <input
+                                        type="number"
+                                        id="settingsTTL"
+                                        class="form-input"
+                                        value="3600"
+                                        min="60"
+                                        step="60"
+                                    >
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">
+                                    💾 Сохранить настройки
+                                </button>
+                            </form>
+                            <div id="settingsError" class="error-message" style="display: none;"></div>
+                            <div id="settingsSuccess" class="success-message" style="display: none;"></div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div class="settings-section">
+                            <h3>ℹ️ Информация</h3>
+                            <div class="info-box">
+                                <p><strong>Proxy++ Admin Panel v1.0</strong></p>
+                                <p>Образовательный интерфейс управления HTTP/HTTPS прокси-сервером</p>
+                                <p>Реализовано на чистом HTML, CSS и JavaScript</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно для сообщений -->
+    <div id="modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Сообщение</h2>
+                <button id="modalClose" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button id="modalOkBtn" class="btn btn-primary">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Инициализация админ-панели
+        document.addEventListener('DOMContentLoaded', function() {
+            handleAppInit();
+        });
+    </script>
+</body>
+</html>

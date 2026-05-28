@@ -1,0 +1,8 @@
+build
+.git
+.vscode
+*.log
+*.o
+*.a
+*.so
+*.dSYM

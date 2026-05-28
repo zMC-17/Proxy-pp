@@ -1,0 +1,50 @@
+# Директории сборки и артефакты
+build/
+build-*
+cmake-build-*/
+out/
+dist/
+
+# Исполняемые файлы
+*.exe
+*.app
+*.out
+*.dSYM/
+
+# Объектные файлы
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+CPackConfig.cmake
+CPackSourceConfig.cmake
+
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+
+# Зависимости (если используются локальные версии)
+# external/cpp-httplib/   # Раскомментируйте если работаете с Git submodules
+# external/nlohmann_json/ # Раскомментируйте если работаете с Git submodules
+
+# Временные файлы
+*.tmp
+*.log
+*.swp

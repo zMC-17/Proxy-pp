@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proxy++ Admin - Вход</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="logo">
+                <h1>🚀 Proxy++</h1>
+                <p>Admin Panel</p>
+            </div>
+
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="password">Пароль:</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Введите пароль"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+                <button type="submit" class="btn btn-primary btn-login">
+                    <span id="loginButtonText">Войти</span>
+                </button>
+
+                <div class="info-text">
+                    <p>💡 <strong>Подсказка:</strong> пароль — <code>admin</code></p>
+                </div>
+            </form>
+
+            <div class="footer-text">
+                <p>Proxy++ — образовательный HTTP/HTTPS прокси-сервер</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Инициализация страницы входа
+        document.addEventListener('DOMContentLoaded', function() {
+            handleLoginPageInit();
+        });
+    </script>
+</body>
+</html>
