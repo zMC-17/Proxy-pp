@@ -1,171 +1,126 @@
-# Proxy++ - C++17 HTTP Сервер
+# Proxy++
 
-Минимальный проект на C++17 с использованием CMake для создания HTTP сервера на macOS.
+Лёгковесный HTTP-сервер на C++17 с поддержкой проксирования, кэширования и административного интерфейса.
 
-## 📋 Требования
+## Возможности
 
-- macOS 10.14+
-- CMake 3.16+
-- Компилятор с поддержкой C++17 (Clang, GCC)
-- Homebrew (для установки зависимостей)
+* HTTP-прокси сервер
+* Кэширование HTTP-ответов
+* Фильтрация URL и доменов
+* Панель администратора
+* Управление разрешёнными ресурсами
+* Контейнеризация через Docker
+* Автоматизированное тестирование
 
+## Требования
 
-## 📁 Структура проекта
+* macOS 10.14+
+* CMake 3.16+
+* Компилятор с поддержкой C++17
+* Homebrew
 
-Proxy++/
-├── CMakeLists.txt          # Конфигурация сборки
-├── include/                # Заголовочные файлы проекта
-│   └── (для будущих компонентов)
-├── src/
-│   ├── main.cpp            # Точка входа
-│   ├── auth/               # Модуль аутентификации (будущее)
-│   ├── cache/              # Модуль кэширования
-│   ├── filter/             # Фильтры запросов
-│   ├── handlers/           # Обработчики маршрутов
-│   ├── logging/            # Логирование
-│   ├── models/             # Модели данных
-│   ├── server/             # Основная логика сервера
-│   └── admin/              # Админ панель/API
-├── external/               # Внешние зависимости (Git submodules)
-│   ├── cpp-httplib/        # HTTP библиотека
-│   └── nlohmann_json/      # JSON библиотека
-├── tests/                  # Тесты
-├── frontend/               # Web интерфейс (опционально)
-└── README.md               # Этот файл
-
-## 🏗️ Сборка проекта
-
-### На macOS:
+## Сборка
 
 ```bash
-# Перейти в директорию проекта
-cd /Users/german_sd/Documents/Учёба/Программирование/ПКС/Proxy++
+git clone <repository>
+cd Proxy++
 
-# Создать директорию для сборки
 mkdir -p build
 cd build
 
-# Запустить CMake
 cmake ..
-
-# Собрать проект
-make
-
-# Или более быстро (параллельная сборка)
 make -j$(sysctl -n hw.ncpu)
 ```
 
-## 🚀 Запуск сервера
+## Настройка администратора
 
-### Шаг 1: Конфигурация пароля администратора
+Перед первым запуском необходимо создать конфигурацию с хешем пароля администратора.
 
-Перед первым запуском сервер требует конфигурации пароля администратора.
-
-**Первый запуск без конфига:**
+Сгенерируйте SHA-256 хеш:
 
 ```bash
-cd build
-./proxy++
+echo -n "your_password" | openssl dgst -sha256 -hex
 ```
 
-Вы увидите сообщение об ошибке с инструкциями. Это нормально - нужно один раз создать конфиг.
+Создайте файл `config/admin.json`:
 
-**Создание конфига:**
-
-1. Сгенерируйте SHA-256 хеш вашего пароля:
-```bash
-echo -n "yourpassword" | openssl dgst -sha256 -hex
-```
-
-Результат будет выглядеть как: `abc123def456...` (64 символа).
-
-2. Создайте файл конфигурации `config/admin.json`:
 ```json
 {
   "admin": {
-    "password_hash": "ВСТАВЬТЕ_ХЕШ_СЮДА"
+    "password_hash": "YOUR_SHA256_HASH"
   }
 }
 ```
 
-**Пример для пароля "admin":**
-```bash
-# Генерируем хеш
-echo -n "admin" | openssl dgst -sha256 -hex
-# Результат: 8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918
+Пример для пароля `admin`:
 
-# Создаем конфиг
-cat > ../config/admin.json << 'EOF'
+```json
 {
   "admin": {
     "password_hash": "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918"
   }
 }
-EOF
 ```
 
-После создания конфига можно запустить сервер.
+## Запуск
 
-### Шаг 2: Запуск сервера
-
-После успешной конфигурации:
+Из директории `build`:
 
 ```bash
-# Из директории build
 ./proxy++
+```
 
+По умолчанию сервер запускается на порту `8080`.
 
+## Тестирование
 
-## 🧪 Запуск тестов
-
-### 📋 Типы тестов
-
-**1. Unit тесты** - проверяют отдельные компоненты:
-
-./tests/proxy_unit_tests
-
-**2. Сценарии** - проверяют реальные сценарии использования:
+### Unit-тесты
 
 ```bash
-# Сценарий: вход администратора и управление доменами
+./tests/proxy_unit_tests
+```
+
+### Сценарные тесты
+
+```bash
 ./tests/proxy_scenario_admin_login
-
-# Сценарий: очистка кэша
 ./tests/proxy_scenario_cache_cleanup
-
-# Сценарий: HTTP прокси с кэшированием
 ./tests/proxy_scenario_http_cache
-
-# Сценарий: блокировка неразрешенных доменов
 ./tests/proxy_scenario_blocked_url
-
-# Сценарий: успешный HTTP запрос
 ./tests/proxy_scenario_http_success
-
-# Сценарий: фильтрация URL
 ./tests/proxy_scenario_url_filter
 ```
 
+## Docker
 
+Сборка образа:
 
-
-## 🐳 Docker
-
-*Сборка образа и запуск сервера:*
-
+```bash
 docker build -t proxypp:latest .
+```
+
+Запуск сервера:
+
+```bash
 docker run --rm -p 8080:8080 proxypp:latest
+```
 
+Запуск с пользовательскими параметрами:
 
-*Аргументы командной строки передаются приложению напрямую:*
-
+```bash
 docker run --rm -p 9090:9090 proxypp:latest --host 0.0.0.0 --port 9090
+```
 
+Запуск тестов внутри контейнера:
 
-*Тесты можно вызвать вручную можно вызвать вручную внутри контейнера:*
+```bash
+# Unit-тесты
+docker run --rm \
+  --entrypoint /opt/proxypp/bin/proxy_unit_tests \
+  proxypp:latest
 
-Юнит-тесты:
-docker run --rm --entrypoint /opt/proxypp/bin/proxy_unit_tests proxypp:latest
-
-Сценарий (пример):
-docker run --rm --entrypoint /opt/proxypp/bin/proxy_scenario_admin_login proxypp:latest
+# Сценарный тест
+docker run --rm \
+  --entrypoint /opt/proxypp/bin/proxy_scenario_admin_login \
+  proxypp:latest
+```
